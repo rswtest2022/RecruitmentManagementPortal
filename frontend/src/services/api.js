@@ -9,17 +9,30 @@ const api = axios.create({
   },
 });
 
-// Request interceptor - attach token
+// Helper to determine token type from URL
+const getUrlType = (url) => {
+  const cleanUrl = (url || '').replace(/^\//, '');
+  if (cleanUrl.startsWith('candidate')) return 'candidate';
+  if (cleanUrl.startsWith('admin')) return 'admin';
+  if (cleanUrl.startsWith('public')) return 'public';
+  return 'admin'; // default to admin for protected routes
+};
+
+// Request interceptor - attach correct token based on URL
 api.interceptors.request.use(
   (config) => {
+    const urlType = getUrlType(config.url);
     const adminToken = localStorage.getItem('admin_token');
     const candidateToken = localStorage.getItem('candidate_token');
 
-    if (config.url?.startsWith('admin') || (!config.url?.startsWith('candidate') && !config.url?.startsWith('public'))) {
-      if (adminToken) config.headers.Authorization = `Bearer ${adminToken}`;
-    } else if (config.url?.startsWith('candidate')) {
-      if (candidateToken) config.headers.Authorization = `Bearer ${candidateToken}`;
+    if (urlType === 'candidate' && candidateToken) {
+      config.headers.Authorization = `Bearer ${candidateToken}`;
+    } else if (urlType === 'admin' && adminToken) {
+      config.headers.Authorization = `Bearer ${adminToken}`;
+    } else if (urlType === 'public') {
+      // No token needed for public routes
     } else if (adminToken) {
+      // Fallback to admin token for other authenticated routes
       config.headers.Authorization = `Bearer ${adminToken}`;
     }
 
@@ -28,31 +41,29 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - handle errors
+// Response interceptor - handle 401 errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        // Check if it's a token expiry
-        const url = error.config?.url || '';
-        if (url.startsWith('candidate')) {
-          localStorage.removeItem('candidate_token');
-          localStorage.removeItem('candidate_user');
-          if (!window.location.pathname.startsWith('/candidate/login') && !window.location.pathname.startsWith('/register')) {
-            window.location.href = '/candidate/login';
-          }
-        } else {
-          localStorage.removeItem('admin_token');
-          localStorage.removeItem('admin_user');
-          if (!window.location.pathname.startsWith('/login') && !window.location.pathname.startsWith('/register')) {
-            window.location.href = '/login';
-          }
+    if (error.response && error.response.status === 401) {
+      const urlType = getUrlType(error.config?.url);
+      const currentPath = window.location.pathname;
+
+      if (urlType === 'candidate') {
+        localStorage.removeItem('candidate_token');
+        localStorage.removeItem('candidate_user');
+        if (!currentPath.startsWith('/candidate/login') && !currentPath.startsWith('/register')) {
+          window.location.href = '/candidate/login';
+        }
+      } else {
+        localStorage.removeItem('admin_token');
+        localStorage.removeItem('admin_user');
+        if (!currentPath.startsWith('/login') && !currentPath.startsWith('/register')) {
+          window.location.href = '/login';
         }
       }
-      return Promise.reject(error.response?.data || error);
     }
-    return Promise.reject(error);
+    return Promise.reject(error.response?.data || error);
   }
 );
 
