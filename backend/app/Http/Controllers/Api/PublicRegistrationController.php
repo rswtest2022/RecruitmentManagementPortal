@@ -71,6 +71,7 @@ class PublicRegistrationController extends Controller
             'preferred_location' => 'nullable|string|max:255',
             'technical_skills' => 'nullable|string',
             'resume' => 'nullable|file|mimes:pdf|max:2048',
+            'photo' => 'nullable|file|mimes:jpeg,jpg,png|max:2048',
             'declaration' => 'required|accepted',
         ]);
 
@@ -85,12 +86,21 @@ class PublicRegistrationController extends Controller
 
         $resumePath = null;
         $resumeOriginalName = null;
+        $photoPath = null;
+        $photoOriginalName = null;
 
         if ($request->hasFile('resume')) {
             $file = $request->file('resume');
             $resumeOriginalName = $file->getClientOriginalName();
             $fileName = time() . '_' . Str::slug(pathinfo($resumeOriginalName, PATHINFO_FILENAME)) . '.pdf';
             $resumePath = $file->storeAs('resumes', $fileName, 'private');
+        }
+
+        if ($request->hasFile('photo')) {
+            $photoFile = $request->file('photo');
+            $photoOriginalName = $photoFile->getClientOriginalName();
+            $photoFileName = 'photo_' . time() . '_' . Str::slug(pathinfo($photoOriginalName, PATHINFO_FILENAME)) . '.' . $photoFile->getClientOriginalExtension();
+            $photoPath = $photoFile->storeAs('photos', $photoFileName, 'private');
         }
 
         $candidateId = $this->generateCandidateId();
@@ -117,6 +127,8 @@ class PublicRegistrationController extends Controller
             'technical_skills' => $request->technical_skills,
             'resume_path' => $resumePath,
             'resume_original_name' => $resumeOriginalName,
+            'photo_path' => $photoPath,
+            'photo_original_name' => $photoOriginalName,
             'registration_link_id' => $link->id,
             'registration_date' => now(),
         ]);

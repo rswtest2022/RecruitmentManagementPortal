@@ -29,6 +29,7 @@ export const candidateService = {
   delete: (id) => api.delete(`/candidates/${id}`),
   toggleStatus: (id) => api.post(`/candidates/${id}/toggle-status`),
   downloadResume: (id) => api.get(`/candidates/${id}/download-resume`, { responseType: 'blob' }),
+  downloadPhoto: (id) => api.get(/candidates//download-photo, { responseType: 'blob' }),
   uploadResume: (id, formData) => api.post(`/candidates/${id}/upload-resume`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
 };
 

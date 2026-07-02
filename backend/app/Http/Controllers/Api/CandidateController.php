@@ -153,6 +153,25 @@ class CandidateController extends Controller
         ]);
     }
 
+    public function downloadPhoto(Candidate $candidate)
+    {
+        if (!$candidate->photo_path) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No photo available for this candidate.',
+            ], 404);
+        }
+
+        $path = storage_path('app/private/' . $candidate->photo_path);
+        if (!file_exists($path)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Photo file not found.',
+            ], 404);
+        }
+
+        return response()->file($path);
+    }
     public function uploadResume(Request $request, Candidate $candidate)
     {
         $request->validate([

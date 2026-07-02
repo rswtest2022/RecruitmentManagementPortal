@@ -64,6 +64,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('candidates/{candidate}/toggle-status', [CandidateController::class, 'toggleStatus']);
     Route::get('candidates/{candidate}/download-resume', [CandidateController::class, 'downloadResume']);
     Route::post('candidates/{candidate}/upload-resume', [CandidateController::class, 'uploadResume']);
+    Route::get('candidates/{candidate}/download-photo', [CandidateController::class, 'downloadPhoto']);
 
     // Registration Links
     Route::apiResource('registration-links', RegistrationLinkController::class);

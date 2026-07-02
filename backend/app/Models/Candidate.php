@@ -37,6 +37,8 @@ class Candidate extends Authenticatable
         'technical_skills',
         'resume_path',
         'resume_original_name',
+        'photo_path',
+        'photo_original_name',
         'registration_link_id',
         'status',
         'email_verified_at',
