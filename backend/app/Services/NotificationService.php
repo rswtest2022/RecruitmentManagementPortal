@@ -104,7 +104,7 @@ class NotificationService
     {
         $candidate->notify(new DatabaseNotification(
             'Interview Scheduled',
-            "Your interview has been scheduled for " . $interviewDetails['scheduled_at'],
+            "Your interview has been scheduled for " . \Carbon\Carbon::parse($interviewDetails['interview_scheduled_at'] ?? now())->format('d M Y, h:i A'),
             'interview',
             $interviewDetails
         ));
