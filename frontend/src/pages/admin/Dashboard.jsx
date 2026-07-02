@@ -27,7 +27,16 @@ const Dashboard = () => {
 
   if (loading) return <LoadingSpinner message="Loading dashboard..." />;
 
-  const { summary, recent_candidates, notifications, monthly_trend, status_counts } = data;
+  if (!data) {
+    return (
+      <div className="text-center py-5">
+        <p className="text-muted">Failed to load dashboard data. Please refresh the page.</p>
+      </div>
+    );
+  }
+
+  const { summary, recent_candidates, notifications, monthly_trend } = data;
+  const status_counts = summary?.status_counts || {};
 
   const statusColors = {
     submitted: '#4f46e5', under_review: '#0891b2', pending: '#d97706',
@@ -40,9 +49,9 @@ const Dashboard = () => {
   })).filter(item => item.value > 0);
 
   const statCards = [
-    { label: 'Links Generated', value: summary.total_links, icon: FaLink, color: '#4f46e5', bg: '#eef2ff' },
-    { label: 'Registrations', value: summary.total_registrations, icon: FaUserPlus, color: '#059669', bg: '#ecfdf5' },
-    { label: 'Applications', value: summary.total_applications, icon: FaFileAlt, color: '#0891b2', bg: '#ecfeff' },
+    { label: 'Links Generated', value: summary?.total_links ?? 0, icon: FaLink, color: '#4f46e5', bg: '#eef2ff' },
+    { label: 'Registrations', value: summary?.total_registrations ?? 0, icon: FaUserPlus, color: '#059669', bg: '#ecfdf5' },
+    { label: 'Applications', value: summary?.total_applications ?? 0, icon: FaFileAlt, color: '#0891b2', bg: '#ecfeff' },
     { label: 'Pending', value: status_counts.pending || 0, icon: FaClock, color: '#d97706', bg: '#fffbeb' },
     { label: 'Under Review', value: status_counts.under_review || 0, icon: FaEye, color: '#3b82f6', bg: '#eff6ff' },
     { label: 'Approved', value: status_counts.approved || 0, icon: FaCheck, color: '#16a34a', bg: '#f0fdf4' },
