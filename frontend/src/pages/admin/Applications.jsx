@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Row, Col, Form, Badge, Pagination } from 'react-bootstrap';
-import { FaSearch, FaEye, FaDownload, FaFileAlt } from 'react-icons/fa';
-import { applicationService, candidateService } from '../../services';
+import { FaSearch, FaEye, FaFileAlt, FaTimesCircle } from 'react-icons/fa';
+import { applicationService } from '../../services';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
 import { formatDate, getStatusBadge, getStatusLabel } from '../../utils/helpers';
 
 const Applications = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialStatus = searchParams.get('status') || '';
+  
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
   const [page, setPage] = useState(1);
 
   const fetchData = async () => {
@@ -32,6 +35,17 @@ const Applications = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
+  const handleStatusChange = (newStatus) => {
+    setStatus(newStatus);
+    setPage(1);
+    // Update URL
+    if (newStatus) {
+      setSearchParams({ status: newStatus });
+    } else {
+      setSearchParams({});
+    }
+  };
+
   const renderPagination = () => {
     if (!apps.last_page || apps.last_page <= 1) return null;
     const items = [];
@@ -43,13 +57,21 @@ const Applications = () => {
 
   return (
     <div>
-      <h4 className="fw-bold mb-4">Applications</h4>
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h4 className="fw-bold mb-0">Applications</h4>
+        {status && (
+          <Badge bg="primary" className="py-2 px-3 d-flex align-items-center gap-2" style={{ fontSize: '0.85rem' }}>
+            Filtered: {getStatusLabel(status)}
+            <FaTimesCircle style={{ cursor: 'pointer' }} onClick={() => handleStatusChange('')} />
+          </Badge>
+        )}
+      </div>
 
       <div className="filter-card">
         <Row className="g-2">
           <Col md={5}><Form.Control placeholder="Search by name, email, mobile..." value={search} onChange={(e) => setSearch(e.target.value)} /></Col>
           <Col md={3}>
-            <Form.Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <Form.Select value={status} onChange={(e) => handleStatusChange(e.target.value)}>
               <option value="">All Status</option>
               <option value="submitted">Submitted</option>
               <option value="under_review">Under Review</option>
@@ -82,7 +104,7 @@ const Applications = () => {
                   <tr key={a.id}>
                     <td style={{ fontSize: '0.8rem' }}>{a.application_id}</td>
                     <td>
-                      <Link to={`/admin/applications/${a.id}`} className="text-decoration-none fw-semibold">
+                      <Link to={'/admin/applications/' + a.id} className="text-decoration-none fw-semibold">
                         {a.candidate?.full_name}
                       </Link>
                     </td>
@@ -92,7 +114,7 @@ const Applications = () => {
                     <td style={{ fontSize: '0.85rem' }}>{formatDate(a.candidate?.registration_date)}</td>
                     <td><Badge bg={getStatusBadge(a.status)}>{getStatusLabel(a.status)}</Badge></td>
                     <td>
-                      <Link to={`/admin/applications/${a.id}`} className="btn btn-sm btn-outline-primary"><FaEye /></Link>
+                      <Link to={'/admin/applications/' + a.id} className="btn btn-sm btn-outline-primary"><FaEye /></Link>
                     </td>
                   </tr>
                 ))}
