@@ -62,6 +62,13 @@ export const userService = {
   update: (id, data) => api.put(`/users/${id}`, data),
   delete: (id) => api.delete(`/users/${id}`),
   getRoles: () => api.get('/roles-permissions'),
+  lockUser: (id, data) => api.post(/users//lock, data),
+  unlockUser: (id) => api.post(/users//unlock),
+  resetUserPassword: (id, data) => api.post(/users//reset-password, data),
+  createRole: (data) => api.post('/roles', data),
+  updateRole: (id, data) => api.put(/roles/, data),
+  deleteRole: (id) => api.delete(/roles/),
+  updateRolePermissions: (id, data) => api.put(/roles//permissions, data),
 };
 
 // Notifications

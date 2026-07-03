@@ -80,6 +80,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // User & Role Management
     Route::apiResource('users', UserController::class);
+        // User lock/unlock/reset
+    Route::post('users/{user}/lock', [UserController::class, 'lock']);
+    Route::post('users/{user}/unlock', [UserController::class, 'unlock']);
+    Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword']);
+    // Role CRUD
+    Route::post('roles', [UserController::class, 'storeRole']);
+    Route::put('roles/{id}', [UserController::class, 'updateRole']);
+    Route::delete('roles/{id}', [UserController::class, 'destroyRole']);
+    Route::put('roles/{id}/permissions', [UserController::class, 'updateRolePermissions']);
     Route::get('roles-permissions', [UserController::class, 'roles']);
 
     // Notifications
